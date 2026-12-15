@@ -7,7 +7,6 @@ from typing import Any, TypedDict
 import streamlit as st
 import streamlit.components.v1 as components
 
-from all_api import google_api
 from langchain.chat_models import init_chat_model
 from langchain.agents import create_agent
 from langchain.agents.middleware import SummarizationMiddleware
@@ -46,7 +45,7 @@ class MessagesState(TypedDict, total=False):
     css: str
     js: str
 
-
+GOOGLE_API_KEY=st.secrets["google_api_key"]
 # ---------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------
@@ -63,7 +62,7 @@ def make_graph(progress_bar, status_text):
 
     llm = init_chat_model(
         "google_genai:gemini-3.5-flash-lite",
-        api_key=google_api,
+        api_key=GOOGLE_API_KEY,
     )
 
     system_prompt = """
