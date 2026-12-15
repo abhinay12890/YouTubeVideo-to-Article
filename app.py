@@ -29,7 +29,7 @@ st.set_page_config(
 
 st.title("🎬 YouTube to Article Generator")
 st.caption(
-    "Turn a YouTube transcript into a summarized article with separate "
+    "Turn a YouTube transcript into a summarized webpage article with separate "
     "HTML, CSS, and JavaScript files."
 )
 
