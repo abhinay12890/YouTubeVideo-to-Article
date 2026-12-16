@@ -8,8 +8,6 @@ import streamlit as st
 import streamlit.components.v1 as components
 
 from langchain.chat_models import init_chat_model
-from langchain.agents import create_agent
-from langchain.agents.middleware import SummarizationMiddleware
 from langchain_community.document_loaders import YoutubeLoader
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -111,32 +109,38 @@ Your job:
         docs = state["docs"]
         total = len(docs)
 
-        for idx, document in enumerate(docs, start=1):
-            prompt = HumanMessage(
-                content=f"""
-Combine the new context with the existing running summary.
-Preserve important details and remove repetition.
-Return the complete updated running summary.
+        prompt = ChatPromptTemplate.from_template("""
+You are an expert document summarizer.
 
-NEW CONTEXT:
-{document.page_content}
+Combine the new transcript content with the existing summary.
 
-RUNNING SUMMARY:
+Requirements:
+- Preserve important technical details.
+- Preserve examples, explanations and key concepts.
+- Remove redundant information.
+- Maintain logical continuity.
+- Do not invent information.
+- Return the complete updated summary.
+
+EXISTING SUMMARY:
 {running_summary}
-"""
-            )
 
-            response = agent.invoke({"messages": [prompt]})
-            running_summary = response["messages"][-1].content
+NEW TRANSCRIPT:
+{new_context}
+""")
 
+        chain = prompt | llm | StrOutputParser()
+
+        for idx, document in enumerate(docs, start=1):
+            running_summary = chain.invoke({
+            "running_summary": running_summary,
+            "new_context": document.page_content})
             progress_bar.progress(
-                idx / total,
-                text=f"Summarizing transcript: {idx}/{total} chunks",
-            )
-
+            idx / total,
+            text=f"Summarizing transcript: {idx}/{total} chunks")
         status_text.write("Transcript summarization completed.")
         return {"summary": running_summary}
-
+    
     def html_generator(state: MessagesState):
         status_text.write("Generating HTML...")
         prompt = ChatPromptTemplate.from_template("""
